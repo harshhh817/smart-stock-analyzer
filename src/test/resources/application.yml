@@ -1,0 +1,63 @@
+spring:
+  profiles:
+    active: test
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+    show-sql: false
+    open-in-view: false
+
+  # Disable Redis in tests — use simple in-memory cache
+  cache:
+    type: simple
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+jwt:
+  secret: test-super-secret-key-for-unit-tests-must-be-256-bits-long-12345678
+  expiration: 86400000
+  refresh-expiration: 604800000
+
+stock:
+  api:
+    provider: yahoo-finance
+    alpha-vantage:
+      base-url: https://www.alphavantage.co/query
+      api-key: demo
+    yahoo-finance:
+      base-url: https://query1.finance.yahoo.com/v8/finance/chart
+  scheduler:
+    enabled: false
+
+indicators:
+  rsi:
+    oversold: 30
+    overbought: 70
+    period: 14
+  macd:
+    fast-period: 12
+    slow-period: 26
+    signal-period: 9
+  sma:
+    short-period: 20
+    long-period: 50
+  ema:
+    short-period: 12
+    long-period: 26
+
+logging:
+  level:
+    com.smartstock: WARN
+    org.springframework: WARN

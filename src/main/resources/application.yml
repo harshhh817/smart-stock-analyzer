@@ -1,0 +1,138 @@
+spring:
+  application:
+    name: smart-stock-analyzer
+
+  # ── Base datasource (overridden by profile) ──────────────────────
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/smart_stock_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:your_mysql_password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+    open-in-view: false
+    defer-datasource-initialization: true  # ensure data.sql runs after Hibernate DDL
+
+  # ── Seed Data ─────────────────────────────────────────────────────────────
+  sql:
+    init:
+      mode: always            # load data.sql on every startup (idempotent INSERTs)
+      continue-on-error: true # don't fail if sample rows already exist
+
+  # ── Redis ─────────────────────────────────────────────────────────
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  # ── Cache ─────────────────────────────────────────────────────────
+  cache:
+    type: redis
+    cache-names:
+      - stockData
+      - stockAnalysis
+      - stockHistory
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# ── JWT ────────────────────────────────────────────────────────────
+jwt:
+  secret: ${JWT_SECRET:your-super-secret-jwt-key-must-be-at-least-256-bits-long-for-hs256-algorithm}
+  expiration: 86400000       # 24 hours
+  refresh-expiration: 604800000  # 7 days
+
+# ── External Stock API ─────────────────────────────────────────────
+stock:
+  api:
+    provider: ${STOCK_API_PROVIDER:yahoo-finance}  # yahoo-finance requires no key
+    alpha-vantage:
+      base-url: https://www.alphavantage.co/query
+      api-key: ${ALPHA_VANTAGE_API_KEY:demo}
+    yahoo-finance:
+      base-url: https://query1.finance.yahoo.com/v8/finance/chart
+  scheduler:
+    enabled: ${SCHEDULER_ENABLED:true}
+    cron: "0 */15 9-15 * * MON-FRI"
+
+# ── Technical Indicator Thresholds ────────────────────────────────
+indicators:
+  rsi:
+    oversold: 30
+    overbought: 70
+    period: 14
+  macd:
+    fast-period: 12
+    slow-period: 26
+    signal-period: 9
+  sma:
+    short-period: 20
+    long-period: 50
+  ema:
+    short-period: 12
+    long-period: 26
+
+# ── Springdoc / Swagger ───────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tags-sorter: alpha
+
+# ── Logging ───────────────────────────────────────────────────────
+logging:
+  level:
+    com.smartstock: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    org.springframework.cache: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ── Actuator ──────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,caches,env
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Smart Stock Market Analyzer
+    version: 1.0.0
+    description: Production-grade REST API for stock technical analysis
