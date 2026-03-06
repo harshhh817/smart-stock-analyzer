@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://img.shields.io/github/actions/workflow/status/your-username/smart-stock-analyzer/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI Status" />
+  <img src="https://img.shields.io/github/actions/workflow/status/harshhh817/smart-stock-analyzer/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI Status" />
   <img src="https://img.shields.io/badge/Spring%20Boot-3.2.3-brightgreen?style=for-the-badge&logo=springboot" />
   <img src="https://img.shields.io/badge/Java-17+-orange?style=for-the-badge&logo=openjdk" />
   <img src="https://img.shields.io/badge/MySQL-8.0-blue?style=for-the-badge&logo=mysql&logoColor=white" />
