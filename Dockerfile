@@ -1,23 +1,21 @@
 # ── Stage 1: Build ─────────────────────────────────────────────────────────────
-FROM eclipse-temurin:17-jdk-alpine AS builder
+FROM maven:3.9-eclipse-temurin-17 AS builder
 WORKDIR /app
 
-# Copy Maven wrapper and pom first (layer-caching)
-COPY mvnw .
-COPY .mvn .mvn
+# Copy pom first (layer-caching)
 COPY pom.xml .
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -q
+RUN mvn dependency:go-offline -q
 
 # Copy source and build
 COPY src ./src
-RUN ./mvnw package -DskipTests -q
+RUN mvn package -DskipTests -q
 
 # ── Stage 2: Runtime ───────────────────────────────────────────────────────────
-FROM eclipse-temurin:17-jre-alpine AS runtime
+FROM eclipse-temurin:17-jre AS runtime
 WORKDIR /app
 
 # Non-root user for security
-RUN addgroup -S springgroup && adduser -S springuser -G springgroup
+RUN groupadd -r springgroup && useradd -r -g springgroup springuser
 USER springuser
 
 # Copy the fat jar from the build stage

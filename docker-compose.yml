@@ -13,7 +13,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-stockuser}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-stockpassword}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -30,10 +30,10 @@ services:
     container_name: smartstock-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    command: redis-server --appendonly yes
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
